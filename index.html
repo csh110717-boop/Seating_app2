@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>업그레이드된 인터랙티브 자리 배치</title>
+    <style>
+        /* CSS 스타일 시작 */
+        :root {
+            --primary-color: #4CAF50; /* 녹색 계열 */
+            --secondary-color: #FF9800; /* 주황 계열 */
+            --background-color: #E8EBE4; /* 약간 따뜻한 배경 */
+            --control-bg: #FFFFFF;
+            --room-border: #8D6E63; /* 나무색 */
+            --blackboard-color: #3E2723; /* 진한 갈색/칠판 */
+        }
+        
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-color: var(--background-color);
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 L 0 10" stroke="%23d8dbe2" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23p)"/></svg>');
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* --- 입력 및 설정 영역 --- */
+        .controls {
+            background-color: var(--control-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+            width: 90%;
+            max-width: 700px;
+            border: 1px solid #ddd;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .controls label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #34495e;
+            font-size: 0.95em;
+        }
+
+        .controls textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .setting-row > * {
+            margin-right: 10px;
+        }
+
+        .setting-row label {
+            min-width: 100px;
+            margin-bottom: 0;
+        }
+
+        .input-with-buttons {
+            display: flex;
+            align-items: center;
+        }
+
+        .input-with-buttons button {
+            background-color: #bdc3c7;
+            color: #2c3e50;
+            border: none;
+            padding: 5px 12px;
+            font-size: 1.2em;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            height: 38px;
+        }
+
+        .input-with-buttons button:hover {
+            background-color: #95a5a6;
+        }
+
+        .input-with-buttons input[type="number"] {
+            width: 50px;
+            text-align: center;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin: 0 5px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .action-buttons button {
+            flex-grow: 1;
+        }
+        
+        .controls button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .controls button.load-btn {
+            background-color: var(--secondary-color);
+        }
+
+        .controls button.load-btn:hover {
+            background-color: #E68A00;
+        }
+
+        .controls button:hover {
+            background-color: #43A047;
+        }
+
+        /* --- 교실 및 자리 배치 영역 --- */
+        .room-container {
+            width: 90%;
+            max-width: 1000px;
+            border: 10px solid var(--room-border); /* 두꺼운 나무 테두리 */
+            background-color: #FDF9E7; /* 밝은 크림색 벽 */
+            padding: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .blackboard {
+            background-color: var(--blackboard-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 30px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+            border: 5px solid #A1887F; /* 나무 틀 */
+        }
+
+        .seating-chart {
+            display: grid;
+            gap: 20px 30px; /* 행 간격, 열 간격 */
+            padding: 10px;
+        }
+
+        /* --- 자리 스타일 --- */
+        .seat {
+            background-color: #BBDEFB; /* 밝은 파랑 */
+            color: #1A237E; /* 진한 남색 글씨 */
+            border: 2px solid #64B5F6;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: grab;
+            transition: all 0.2s;
+            user-select: none;
+            min-height: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1em;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .seat-name {
+            z-index: 10;
+        }
+        
+        .seat:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+            background-color: #90CAF9;
+        }
+
+        .empty-seat {
+            background-color: #FBEFDB; /* 연한 베이지 */
+            color: #BCAAA4;
+            border: 2px dashed #D7CCC8;
+            cursor: default;
+            font-style: italic;
+            box-shadow: none;
+        }
+
+        /* 고정 핀 스타일 */
+        .fixed-pin {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            color: red;
+            font-size: 1.5em;
+            cursor: pointer;
+            line-height: 1;
+            transition: transform 0.2s;
+            z-index: 20;
+        }
+
+        .seat.is-fixed {
+            background-color: #FFCDD2; /* 고정된 자리는 붉은색 계열 */
+            border-color: #E57373;
+            box-shadow: 0 0 8px 3px rgba(244, 67, 54, 0.5);
+        }
+
+        .is-dragging {
+            opacity: 0.4;
+            transform: scale(0.95);
+        }
+
+        .drag-over {
+            box-shadow: 0 0 12px 6px rgba(46, 204, 113, 0.7); /* 초록색 하이라이트 */
+            border: 2px solid #2ecc71;
+        }
+        /* CSS 스타일 끝 */
+    </style>
+</head>
+<body onload="loadSeating()">
+    <h1>✍️ 인터랙티브 자리 배치 시뮬레이터</h1>
+
+    <div class="controls">
+        <div class="control-group">
+            <label for="studentList">학생 이름 입력 (쉼표 또는 줄바꿈으로 구분):</label>
+            <textarea id="studentList">김철수, 이영희, 박민지, 최지훈, 정현우, 윤서연, 홍길동, 김민준</textarea>
+        </div>
+
+        <div class="control-group">
+            <div class="setting-row">
+                <label for="rows">행(세로줄) 개수:</label>
+                <div class="input-with-buttons">
+                    <button onclick="changeRowCount(-1)">-</button>
+                    <input type="number" id="rows" value="2" min="1" readonly>
+                    <button onclick="changeRowCount(1)">+</button>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <label for="cols">열(가로줄) 개수:</label>
+                <div class="input-with-buttons">
+                    <button onclick="changeColCount(-1)">-</button>
+                    <input type="number" id="cols" value="4" min="1" readonly>
+                    <button onclick="changeColCount(1)">+</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button onclick="generateSeating()">자리 랜덤 배치</button>
+            <button onclick="saveSeating()">자리 상태 저장</button>
+            <button class="load-btn" onclick="loadSeating()">저장된 상태 불러오기</button>
+        </div>
+
+        <p style="margin-top: 15px; color: var(--primary-color); text-align: center;">
+            **Tip 1: 배치 후 마우스로 자리를 드래그하여 수동으로 조작하세요!**<br>
+            **Tip 2: 자리의 핀(📌)을 클릭하여 고정/해제할 수 있습니다.**
+        </p>
+    </div>
+
+    <div class="room-container">
+        <div class="blackboard">칠판</div>
+        <div class="seating-chart" id="seatingChart">
+            </div>
+    </div>
+
+    <script>
+        // JavaScript 로직 시작
+        
+        let students = [];
+        let rows = 2; // 초기 행 수
+        let cols = 4; // 초기 열 수
+        const seatingChart = document.getElementById('seatingChart');
+        const STUDENT_LIST_KEY = 'studentListText';
+        const SEATING_STATE_KEY = 'seatingChartState';
+
+        /**
+         * 배열을 섞는 Fisher-Yates 알고리즘
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math-random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        /**
+         * 행/열 카운트 변경 및 입력 필드 업데이트
+         * @param {string} type 'row
